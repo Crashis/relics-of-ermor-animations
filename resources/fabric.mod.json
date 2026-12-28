@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "caliburn",
-  "version": "1.28.0",
+  "version": "1.29.0",
   "name": "Relics-of-Ermor-animations",
-  "description": "Toggles the effects of Caliburn and of the Frost, Ember, Venom, Void, Celestial, Solar, Lunar, Hell, Drake, Ocean, Crypt, Fallen, Crimson, Warlord, Pharaoh, Dwarf, Phoenix, Titan, Druid and Soul swords, bows and crossbows and the bows Dracolich, Thunderwyrn, Magmawyrm, Sanquinedragon and Soulwyrm from the Relics of Ermor pack with a key (V).",
+  "description": "Toggles the effects of Caliburn and of the Frost, Ember, Venom, Void, Celestial, Solar, Lunar, Hell, Drake, Ocean, Crypt, Fallen, Crimson, Warlord, Pharaoh, Dwarf, Phoenix, Titan, Druid and Soul swords, bows and crossbows and the bows Dracolich, Thunderwyrn, Magmawyrm, Sanquinedragon and Soulwyrm from the Relics of Ermor pack with a key (V), and effects around the worn armor of all twenty sets with another (C).",
   "environment": "client",
-  "entrypoints": { "client": ["cz.sturc.caliburn.Ignition"] },
+  "entrypoints": { "client": ["cz.sturc.caliburn.Ignition", "cz.sturc.caliburn.ArmorFx"] },
   "mixins": ["caliburn.mixins.json"],
   "depends": { "fabricloader": ">=0.20.1", "fabric-api": "*", "minecraft": "26.4.1", "java": ">=25" }
 }
