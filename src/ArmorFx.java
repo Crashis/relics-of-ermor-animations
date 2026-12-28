@@ -9,7 +9,9 @@ import java.util.function.LongSupplier;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -31,7 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-/** Effects around the worn armour of the Celestial, Fallen, Soulfire, Frost and Void sets, switched with a key. Every worn piece brings its own part. Visual only, and only for the player at this computer. */
+/** Effects around the worn armour of every set in OUTFITS, switched with a key. Every worn piece brings its own part. Visual only, and only for the player at this computer. */
 public final class ArmorFx implements ClientModInitializer {
     public static final float LIGHT_MS = 2600, FADE_MS = 1300;
     private static final int BRIGHT = 0xF000F0;
@@ -60,7 +62,12 @@ public final class ArmorFx implements ClientModInitializer {
         new Outfit("dwarf", "dwarfarmor", List.of("Dwarfcrown", "Dwarfheart", "Dwarfguard", "Forgewalker")),
         new Outfit("phoenix", "phoenixarmor", List.of("Phoenixcrown", "Phoenixheart", "Phoenixguard", "Dawnwalker")),
         new Outfit("titan", "titanarmor", List.of("Titancrown", "Titanheart", "Titanguard", "Titanwalker")),
-        new Outfit("druid", "druidarmor", List.of("Antlercrown", "Oakheart", "Barkguard", "Mosswalker")));
+        new Outfit("druid", "druidarmor", List.of("Antlercrown", "Oakheart", "Barkguard", "Mosswalker")),
+        new Outfit("bastion", "bastionarmor", List.of("Bastioncrown", "Bastionheart", "Bastionguard", "Bastionwalker")),
+        new Outfit("ink", "inkarmor", List.of("Inkcrown", "Inkheart", "Inkguard", "Inkwalker")),
+        new Outfit("jester", "jesterarmor", List.of("Jestercrown", "Jesterheart", "Jesterguard", "Jesterwalker")),
+        new Outfit("chitin", "chitinarmor", List.of("Chitincrown", "Chitinheart", "Chitinguard", "Chitinwalker")),
+        new Outfit("paladin", "paladinarmor", List.of("Paladincrown", "Paladinheart", "Paladinguard", "Paladinwalker")));
 
     /** Flat pictures of one part: x0 y0 z0 x1 y1 z1 u0 v0 u1 v1 for each, and the axis they are square to. All frames lie on one texture. */
     public record Mesh(Identifier texture, int w, int h, int cols, int rows, int frames, float[][] quads, int[] axes) { }
@@ -175,17 +182,30 @@ public final class ArmorFx implements ClientModInitializer {
         int frame = frame(part, time);
         float u = frame % mesh.cols * mesh.w, v = frame / mesh.cols * mesh.h, w = mesh.w * mesh.cols, h = mesh.h * mesh.rows;
         nodes.submitCustomGeometry(pose, RenderTypes.entityCutout(mesh.texture), (at, out) -> {
+            boolean flat = RenderSystem.getProjectionType() == ProjectionType.ORTHOGRAPHIC;
             for (int i = 0; i < mesh.quads.length; i++) {
                 var q = mesh.quads[i];
                 float u0 = (u + q[6]) / w, v0 = (v + q[7]) / h, u1 = (u + q[8]) / w, v1 = (v + q[9]) / h;
                 // The second corner goes along x, or along z for planes square to x; the third adds y, or z for lying planes.
                 boolean side = mesh.axes[i] == 0, lying = mesh.axes[i] == 1;
+                float x1 = side ? q[0] : q[3], z1 = side ? q[5] : q[2], y3 = lying ? q[1] : q[4], z3 = lying ? q[5] : q[2];
+                // The game lights the back of a plane as if it looked the other way, so the corners go round towards the viewer.
+                boolean seen = seen(at.pose(), flat, q, x1, z1, y3, z3);
                 corner(out, at, up, q[0], q[1], q[2], u0, v0);
-                corner(out, at, up, side ? q[0] : q[3], q[1], side ? q[5] : q[2], u1, v0);
+                if (seen) corner(out, at, up, x1, q[1], z1, u1, v0); else corner(out, at, up, q[0], y3, z3, u0, v1);
                 corner(out, at, up, q[3], q[4], q[5], u1, v1);
-                corner(out, at, up, q[0], lying ? q[1] : q[4], lying ? q[5] : q[2], u0, v1);
+                if (seen) corner(out, at, up, q[0], y3, z3, u0, v1); else corner(out, at, up, x1, q[1], z1, u1, v0);
             }
         });
+    }
+
+    /** Whether the corners of a plane go round to the left for the viewer, who is at 0 0 0, or in the inventory far away along z, where the picture is upside down. */
+    public static boolean seen(Matrix4f at, boolean flat, float[] q, float x1, float z1, float y3, float z3) {
+        var a = at.transformPosition(q[0], q[1], q[2], new Vector3f());
+        var b = at.transformPosition(x1, q[1], z1, new Vector3f()).sub(a);
+        var c = at.transformPosition(q[0], y3, z3, new Vector3f()).sub(a);
+        var out = b.cross(c);
+        return flat ? out.z <= 0 : out.dot(a) <= 0;
     }
 
     private static void corner(VertexConsumer out, PoseStack.Pose at, Vector3f up, float x, float y, float z, float u, float v) {
