@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "caliburn",
-  "version": "1.27.1",
+  "version": "1.28.0",
   "name": "Relics-of-Ermor-animations",
   "description": "Toggles the effects of Caliburn and of the Frost, Ember, Venom, Void, Celestial, Solar, Lunar, Hell, Drake, Ocean, Crypt, Fallen, Crimson, Warlord, Pharaoh, Dwarf, Phoenix, Titan, Druid and Soul swords, bows and crossbows and the bows Dracolich, Thunderwyrn, Magmawyrm, Sanquinedragon and Soulwyrm from the Relics of Ermor pack with a key (V).",
   "environment": "client",
