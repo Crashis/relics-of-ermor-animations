@@ -67,7 +67,16 @@ public final class ArmorFx implements ClientModInitializer {
         new Outfit("ink", "inkarmor", List.of("Inkcrown", "Inkheart", "Inkguard", "Inkwalker")),
         new Outfit("jester", "jesterarmor", List.of("Jestercrown", "Jesterheart", "Jesterguard", "Jesterwalker")),
         new Outfit("chitin", "chitinarmor", List.of("Chitincrown", "Chitinheart", "Chitinguard", "Chitinwalker")),
-        new Outfit("paladin", "paladinarmor", List.of("Paladincrown", "Paladinheart", "Paladinguard", "Paladinwalker")));
+        new Outfit("paladin", "paladinarmor", List.of("Paladincrown", "Paladinheart", "Paladinguard", "Paladinwalker")),
+        new Outfit("legion", "legionarmor", List.of("Legioncrown", "Legionheart", "Legionguard", "Legionwalker")),
+        new Outfit("rajah", "rajaharmor", List.of("Rajahcrown", "Rajahheart", "Rajahguard", "Rajahwalker")),
+        new Outfit("viking", "vikingarmor", List.of("Vikingcrown", "Vikingheart", "Vikingguard", "Vikingwalker")),
+        new Outfit("sultan", "sultanarmor", List.of("Sultancrown", "Sultanheart", "Sultanguard", "Sultanwalker")),
+        new Outfit("cyber", "cyberarmor", List.of("Cybercrown", "Cyberheart", "Cyberguard", "Cyberwalker")),
+        new Outfit("nomad", "nomadarmor", List.of("Nomadcrown", "Nomadheart", "Nomadguard", "Nomadwalker")),
+        new Outfit("sparta", "spartaarmor", List.of("Spartacrown", "Spartaheart", "Spartaguard", "Spartawalker")),
+        new Outfit("samurai", "samuraiarmor", List.of("Samuraicrown", "Samuraiheart", "Samuraiguard", "Samuraiwalker")),
+        new Outfit("athena", "athenaarmor", List.of("Athenacrown", "Athenaheart", "Athenaguard", "Athenawalker")));
 
     /** Flat pictures of one part: x0 y0 z0 x1 y1 z1 u0 v0 u1 v1 for each, and the axis they are square to. All frames lie on one texture. */
     public record Mesh(Identifier texture, int w, int h, int cols, int rows, int frames, float[][] quads, int[] axes) { }
