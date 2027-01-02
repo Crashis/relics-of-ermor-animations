@@ -29,13 +29,16 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-/** Effects around the worn armour of every set in OUTFITS, switched with a key. Every worn piece brings its own part. Visual only, and only for the player at this computer. */
+/** Effects around the worn armour of every set in OUTFITS, switched with a key. Every worn piece brings its own part. Visual only. */
 public final class ArmorFx implements ClientModInitializer {
     public static final float LIGHT_MS = 2600, FADE_MS = 1300;
+    /** Farther than this many blocks the effects of other players are not drawn. */
+    private static final int RANGE = 48;
     private static final int BRIGHT = 0xF000F0;
     private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     /** Name of the effect, namespace of the armour in the pack, names of helmet, chestplate, leggings and boots. */
@@ -86,19 +89,17 @@ public final class ArmorFx implements ClientModInitializer {
     public static LongSupplier clock = Util::getMillis;
     private static final Map<String, List<Part>> EFFECTS = new HashMap<>();
     public static final boolean[] PRESENT = new boolean[OUTFITS.size()];
-    private static boolean burning;
-    private static float progress;
-    private static long updated, started;
+    public static final Flame OWN = new Flame();
 
     @Override public void onInitializeClient() {
         var key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.caliburn.armor", InputConstants.KEY_C, KeyMapping.Category.GAMEPLAY));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.player == null) { burning = false; progress = 0; return; }
+            if (client.player == null) { OWN.reset(); return; }
             while (key.consumeClick()) {
                 look(client);
-                if (burning || worn(client)) toggle();
+                if (OWN.burning || worn(client)) toggle();
             }
-            if (burning && client.player.tickCount % 20 == 0) look(client);
+            if (client.player.tickCount % 20 == 0 && (OWN.burning || Others.armorLit())) look(client);
         });
     }
 
@@ -122,33 +123,30 @@ public final class ArmorFx implements ClientModInitializer {
     }
 
     public static void toggle() {
-        advance();
-        if (!burning && progress == 0) started = clock.getAsLong();
-        burning = !burning;
-    }
-
-    public static float advance() {
-        long now = clock.getAsLong();
-        float change = (now - updated) / (burning ? LIGHT_MS : -FADE_MS);
-        updated = now;
-        return progress = Math.clamp(progress + change, 0f, 1f);
+        OWN.light(!OWN.burning, clock.getAsLong(), LIGHT_MS, FADE_MS);
+        Others.changed();
     }
 
     /** Called after the armour of a humanoid has been drawn. */
     public static void render(AvatarRenderState state, HumanoidModel<?> model, PoseStack pose, SubmitNodeCollector nodes) {
-        if (!burning && progress == 0) return;
         var client = Minecraft.getInstance();
-        if (client.player == null || state.id != client.player.getId() || state.isInvisible || state.isSpectator || state.isBaby) return;
+        if (client.player == null || state.isInvisible || state.isSpectator || state.isBaby) return;
+        boolean own = state.id == client.player.getId();
+        if (!own && state.distanceToCameraSq > RANGE * RANGE) return;
+        if (!((own ? client.player : client.player.level().getEntity(state.id)) instanceof Player wearer)) return;
+        var flame = own ? OWN : Others.armor(wearer);
+        if (flame == null || flame.rests()) return;
         var worn = new ItemStack[SLOTS.length];
-        for (int slot = 0; slot < worn.length; slot++) worn[slot] = client.player.getItemBySlot(SLOTS[slot]);
-        draw(worn, state, model, pose, nodes);
+        for (int slot = 0; slot < worn.length; slot++) worn[slot] = wearer.getItemBySlot(SLOTS[slot]);
+        draw(flame, worn, state, model, pose, nodes);
     }
 
     /** Draws the parts of the worn pieces: helmet, chestplate, leggings, boots. */
-    public static void draw(ItemStack[] worn, AvatarRenderState state, HumanoidModel<?> model, PoseStack pose, SubmitNodeCollector nodes) {
-        float grown = advance();
+    public static void draw(Flame flame, ItemStack[] worn, AvatarRenderState state, HumanoidModel<?> model, PoseStack pose, SubmitNodeCollector nodes) {
+        long now = clock.getAsLong();
+        float grown = flame.advance(now, LIGHT_MS, FADE_MS);
         if (grown == 0) return;
-        double time = (clock.getAsLong() - started) / 1000.0;
+        double time = (now - flame.started) / 1000.0;
         float walk = Math.clamp(state.walkAnimationSpeed, 0f, 1f);
         boolean stands = !state.isVisuallySwimming && !state.isFallFlying && !state.isPassenger && !state.isAutoSpinAttack && state.bedOrientation == null;
         // The model hangs upside down; all planes are lit as if they looked up, so they shine evenly.

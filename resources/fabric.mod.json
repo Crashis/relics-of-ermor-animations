@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "caliburn",
-  "version": "1.31.0",
+  "version": "1.32.0",
   "name": "Relics-of-Ermor-animations",
-  "description": "Toggles the effects of Caliburn and of the Frost, Ember, Venom, Void, Celestial, Solar, Lunar, Hell, Drake, Ocean, Crypt, Fallen, Crimson, Warlord, Pharaoh, Dwarf, Phoenix, Titan, Druid, Soul, Bastion, Ink, Jester, Chitin, Paladin, Legion, Rajah, Viking, Sultan, Cyber, Nomad, Sparta, Samurai and Athena swords, bows and crossbows, the bows Dracolich, Thunderwyrn, Magmawyrm, Sanquinedragon, Soulwyrm and Oathstring and the great sword Oathkeeper from the Relics of Ermor pack with a key (V), and effects around the worn armor of all sets with another (C).",
+  "description": "Toggles the effects of Caliburn and of the Frost, Ember, Venom, Void, Celestial, Solar, Lunar, Hell, Drake, Ocean, Crypt, Fallen, Crimson, Warlord, Pharaoh, Dwarf, Phoenix, Titan, Druid, Soul, Bastion, Ink, Jester, Chitin, Paladin, Legion, Rajah, Viking, Sultan, Cyber, Nomad, Sparta, Samurai and Athena swords, bows and crossbows, the bows Dracolich, Thunderwyrn, Magmawyrm, Sanquinedragon, Soulwyrm and Oathstring and the great sword Oathkeeper from the Relics of Ermor pack with a key (V), and effects around the worn armor of all sets with another (C). On a server with the plugin ErmorEffects the players see the effects of each other.",
   "environment": "client",
-  "entrypoints": { "client": ["cz.sturc.caliburn.Ignition", "cz.sturc.caliburn.ArmorFx"] },
+  "entrypoints": { "client": ["cz.sturc.caliburn.Ignition", "cz.sturc.caliburn.ArmorFx", "cz.sturc.caliburn.Others"] },
   "mixins": ["caliburn.mixins.json"],
   "depends": { "fabricloader": ">=0.20.1", "fabric-api": "*", "minecraft": "26.4.1", "java": ">=25" }
 }

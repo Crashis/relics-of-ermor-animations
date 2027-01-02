@@ -23,7 +23,16 @@ Efekt má všech 34 setů. Každý kus brnění (helma, hrudník, kalhoty, boty)
 <tr><td align="center" width="25%"><img src="previews/samurai.webp" width="100%" alt="Samurai"><br><b>Samurai</b><br><sub>drak v bráně torii před úplňkem, vějíře a sakury</sub></td><td align="center" width="25%"><img src="previews/athena.webp" width="100%" alt="Athena"><br><b>Athena</b><br><sub>chrám se sovami, svitky, olivovníky a modrý oheň</sub></td></tr>
 </table>
 
-Efekt brnění vidíš jen na své postavě, tedy v pohledu třetí osoby a v inventáři. Ostatní hráči ho neuvidí. Efekty setů Bastion, Ink, Jester, Chitin a Paladin a zbraní Oathkeeper a Oathstring jsou od verze **1.30.0** a potřebují pack **v0.6.0**. Efekty setů Legion, Rajah, Viking, Sultan, Cyber, Nomad, Sparta, Samurai a Athena jsou od verze **1.31.0** a potřebují pack **v0.7.0**. Kus brnění mod pozná podle názvu z packu. Obě klávesy změníš v nastavení ovládání.
+Svůj efekt brnění vidíš v pohledu třetí osoby a v inventáři. Efekty setů Bastion, Ink, Jester, Chitin a Paladin a zbraní Oathkeeper a Oathstring jsou od verze **1.30.0** a potřebují pack **v0.6.0**. Efekty setů Legion, Rajah, Viking, Sultan, Cyber, Nomad, Sparta, Samurai a Athena jsou od verze **1.31.0** a potřebují pack **v0.7.0**. Kus brnění mod pozná podle názvu z packu. Klávesy změníš v nastavení ovládání.
+
+## Efekty ostatních hráčů
+
+Od verze **1.32.0** hráči na serveru vidí efekty zbraní i brnění navzájem. Je k tomu potřeba:
+
+- na serveru (Paper 26.4.1) plugin **ErmorEffects** z [Releases](https://github.com/Crashis/relics-of-ermor-animations/releases/latest), patří do složky `plugins`,
+- u každého hráče mod ve verzi 1.32.0 nebo novější. Kdo mod nemá, může hrát dál, jen efekty neuvidí.
+
+Bez pluginu vidí každý jen své efekty. Cizí efekty jdou skrýt klávesou, kterou si nastavíš v ovládání (*zobrazit/skrýt efekty ostatních hráčů*).
 
 ## Instalace
 
@@ -31,4 +40,4 @@ Stáhni JAR z [Releases](https://github.com/Crashis/relics-of-ermor-animations/r
 
 Ve hře zapni [Relics of Ermor](https://github.com/Crashis/relics-of-ermor).
 
-V repozitáři jsou Java zdrojáky a metadata modu. Release obsahuje hotové JAR včetně generovaných modelů a textur. Původní generátory a sestavení se sdílí mezi sety v pracovním projektu.
+V repozitáři jsou Java zdrojáky a metadata modu, ve složce `server-plugin` zdroják pluginu. Release obsahuje hotové JAR včetně generovaných modelů a textur. Původní generátory a sestavení se sdílí mezi sety v pracovním projektu.

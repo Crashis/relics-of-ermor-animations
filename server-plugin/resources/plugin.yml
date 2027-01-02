@@ -1,0 +1,5 @@
+name: ErmorEffects
+version: '1.0.0'
+main: dev.modserver.ermoreffects.ErmorEffectsPlugin
+api-version: '26.4.1'
+description: Lets players with the mod Relics of Ermor Animations 1.32.0 or newer see the effects of each other.
